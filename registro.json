@@ -192,7 +192,15 @@
     }
   ],
   "agrupacion": {
-    "asignaciones": {},
+    "asignaciones": {
+      "https://doxus-lab.github.io/999_STUDIOM/": "Fichas sueltas",
+      "https://doxus-lab.github.io/Jgallo_ZendaSur/": "GRUPO BL - OCEANSIDE",
+      "https://doxus-lab.github.io/RSP-Fid_Tizapan/": "Fichas sueltas",
+      "https://doxus-lab.github.io/Resumen_IHG_BALI/": "GRUPO BL - OCEANSIDE",
+      "https://doxus-lab.github.io/SHELMALTA_dictamen/": "Fichas sueltas",
+      "https://doxus-lab.github.io/ZhZen_Gral/": "Fichas sueltas",
+      "https://doxus-lab.github.io/borboleta_mcp_vhcr/": "Fichas sueltas"
+    },
     "grupos": []
   }
 }
