@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOXUS - Dashboard de Cobranza y Facturación</title>
+
+  <!-- TIPOGRAFÍA INTER DE GOOGLE FONTS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- JSPDF + AUTOTABLE: ESTADO DE CUENTA EN PDF CON TABLA REAL (SIN CORTES ENTRE PÁGINAS) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    /* 🎨 REGLAS Y PALETA OBLIGATORIA DOXUS */
+    :root {
+      --bg-page: #ffffff;
+      --primary: #262a36;        /* Azul Doxus */
+      --accent: #Ffbc06;          /* Amarillo Vibrante */
+      --card-bg: #f8f9fa;        /* Fondo Gris Cards */
+      --border-color: #e9ecef;    /* Bordes sutiles */
+      --text-main: #111827;
+      --text-muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* BARRA SUPERIOR FIJA (STICKY NAV) */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      background-color: var(--primary);
+      border-bottom: 3px solid var(--accent);
+      z-index: 1000;
+      padding: 0.9rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .logo-img {
+      height: 32px;
+      width: auto;
+      display: block;
+    }
+
+    .logo-fallback {
+      width: 36px;
+      height: 36px;
+      background-color: var(--accent);
+      color: var(--primary);
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    .nav-title {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      padding-left: 0.9rem;
+      border-left: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .btn-action {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-action:hover {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    .btn-action:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-pdf {
+      background-color: var(--accent);
+      color: var(--primary);
+      border: none;
+    }
+
+    .btn-pdf:hover {
+      opacity: 0.9;
+    }
+
+    /* LAYOUT PRINCIPAL */
+    .main-container {
+      max-width: 1200px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .card-presentation {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.02);
+    }
+
+    .card-index {
+      position: absolute;
+      top: 1.5rem;
+      right: 2rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      opacity: 0.4;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    /* RESUMEN DE SALDOS (AMARILLO DOXUS) */
+    .resumen-financiero {
+      background-color: var(--accent);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      color: var(--primary);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      text-align: center;
+    }
+
+    .fin-card {
+      background: rgba(255, 255, 255, 0.65);
+      padding: 1.25rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .fin-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+
+    .fin-amount {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    /* BARRA DE FILTROS EN TIEMPO REAL */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 250px;
+      padding: 0.65rem 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      outline: none;
+      font-size: 0.875rem;
+      transition: border 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .select-filter {
+      padding: 0.65rem 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      outline: none;
+      font-size: 0.875rem;
+      background-color: #ffffff;
+      cursor: pointer;
+    }
+
+    /* TABLA DE COBRANZA */
+    .table-responsive {
+      overflow-x: auto;
+      background: #ffffff;
+      border-radius: 1rem;
+      border: 1px solid var(--border-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 0.85rem 1rem;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td:nth-child(1), td:nth-child(3) {
+      white-space: nowrap;
+    }
+
+    .select-status {
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      font-weight: 600;
+      outline: none;
+      background-color: var(--card-bg);
+      cursor: pointer;
+    }
+
+    .uuid-tag {
+      background: #e9ecef;
+      color: #495057;
+      font-family: monospace;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    /* FOOTER */
+    footer {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 3rem 1.5rem;
+      margin-top: 4rem;
+      text-align: center;
+    }
+
+    .footer-logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-logo-img {
+      height: 40px;
+      width: auto;
+      display: block;
+    }
+
+    .footer-partner-img {
+      height: 38px;
+      width: auto;
+      display: block;
+      padding-left: 2rem;
+      border-left: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .footer-signature {
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-copyright {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-disclaimer {
+      font-size: 0.7rem;
+      opacity: 0.5;
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    /* 🖨️ IMPRESIÓN DESDE EL NAVEGADOR (CTRL/CMD + P): SIN CORTES NI CONTROLES */
+    @media print {
+      @page { size: letter landscape; margin: 12mm 10mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-size: 10pt; }
+      .sticky-nav { position: static; padding: 0.6rem 1rem; }
+      .nav-actions, .filter-bar, .card-index { display: none !important; }
+      .main-container { max-width: none; margin: 1rem 0; padding: 0; }
+      .card-presentation { box-shadow: none; border: none; padding: 0; margin-bottom: 1rem; background: #ffffff; border-radius: 0; }
+      .section-title { font-size: 14pt; margin-bottom: 0.6rem; }
+      .resumen-financiero { padding: 0.8rem; border-radius: 0.6rem; }
+      .fin-amount { font-size: 16pt; }
+      .table-responsive { overflow: visible; border-radius: 0; border: none; }
+      table { font-size: 8.5pt; }
+      thead { display: table-header-group; }
+      tr, td, th { page-break-inside: avoid; break-inside: avoid; }
+      th, td { padding: 0.35rem 0.5rem; }
+      th:last-child, td:last-child { display: none; }  /* columna "Cambiar Estatus" */
+      footer { margin-top: 1rem; padding: 1rem; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY NAV -->
+  <nav class="sticky-nav">
+    <div class="logo-container">
+      <img data-logo="doxus" alt="DOXUS" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="logo-fallback" style="display:none;">D</div>
+      <span class="nav-title">Cobranza y Facturación</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-action btn-pdf" id="btn-pdf" onclick="generarPDF()">📄 Exportar Estado de Cuenta PDF</button>
+      <button class="btn-action" onclick="cargarDatos()">🔄 Sincronizar XLS</button>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD PRINCIPAL -->
+  <main class="main-container">
+
+    <!-- RESUMEN DE SALDOS -->
+    <section class="card-presentation">
+      <span class="card-index">APARTADO 01</span>
+      <h2 class="section-title">Resumen Financiero de Cobranza</h2>
+      <div class="resumen-financiero">
+        <div class="fin-card">
+          <div class="fin-label">Saldo Pendiente por Cobrar</div>
+          <div class="fin-amount" id="metric-total-pendiente" style="color: #c53030;">Cargando...</div>
+        </div>
+        <div class="fin-card">
+          <div class="fin-label">Facturas Activas Pendientes</div>
+          <div class="fin-amount" id="metric-cant-pendientes" style="color: var(--primary);">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLA DE FACTURAS CON FILTROS -->
+    <section class="card-presentation">
+      <span class="card-index">APARTADO 02</span>
+      <h2 class="section-title">Facturas por Validar y Cobrar</h2>
+
+      <!-- CONTROLES DE FILTRADO -->
+      <div class="filter-bar">
+        <input type="text" id="input-busqueda" class="search-input" placeholder="🔍 Buscar por cliente, folio o concepto..." oninput="filtrarTabla()">
+        <select id="select-filtro-estatus" class="select-filter" onchange="filtrarTabla()">
+          <option value="TODOS">Todos los estatus activos</option>
+          <option value="1. Pendiente de Pago">🔴 1. Pendiente de Pago</option>
+          <option value="2. Recibida">🟡 2. Recibida</option>
+        </select>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Folio Int.</th>
+              <th>UUID (Fiscal)</th>
+              <th>Fecha</th>
+              <th>Cliente / Receptor</th>
+              <th>Concepto</th>
+              <th>Total ($)</th>
+              <th>Estatus Actual</th>
+              <th>Cambiar Estatus</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-body">
+            <tr><td colspan="8" style="text-align:center; padding: 2rem;">Cargando información desde Google Sheets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logos">
+      <div class="logo-container">
+        <img data-logo="doxus" alt="DOXUS" class="footer-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="logo-fallback" style="display:none; width:43px; height:43px; font-size:1.4rem;">D</div>
+      </div>
+      <img data-logo="coparmex" alt="COPARMEX" class="footer-partner-img" onerror="this.style.display='none';">
+    </div>
+    <div class="footer-signature">Maximiliano Aréchiga-Morales</div>
+    <div class="footer-copyright">© 2026 DOXUS - TODOS LOS DERECHOS RESERVADOS</div>
+    <div class="footer-disclaimer">
+      LA INFORMACIÓN PRESENTADA AQUÍ ES UN RESUMEN GENERAL DE LA OPERACIÓN QUE FUE REFERIDA PARA SU REVISIÓN. SE RECOMIENDA CONSULTAR CADA CONTRATO RELACIONADO Y COMENTAR CON EL PROFESIONISTA DE SU CONFIANZA EL ALCANCE DE LAS DECISIONES.
+    </div>
+  </footer>
+
+  <!-- LÓGICA DE JAVASCRIPT -->
+  <script>
+    // LOGOTIPOS INCRUSTADOS (PNG BLANCO, BASE64) PARA QUE SIEMPRE CARGUEN EN APPS SCRIPT Y EN EL PDF
+    const LOGOS = {
+      doxus: { src: 'data:image/png;base64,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', w: 508, h: 96 },
+      coparmex: { src: 'data:image/png;base64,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', w: 274, h: 96 }
+    };
+
+    const FIRMA = 'MAXIMILIANO ARÉCHIGA-MORALES';
+    const COPYRIGHT = '© 2026 DOXUS - TODOS LOS DERECHOS RESERVADOS';
+    const AVISO = 'LA INFORMACIÓN PRESENTADA AQUÍ ES UN RESUMEN GENERAL DE LA OPERACIÓN QUE FUE REFERIDA PARA SU REVISIÓN. SE RECOMIENDA CONSULTAR CADA CONTRATO RELACIONADO Y COMENTAR CON EL PROFESIONISTA DE SU CONFIANZA EL ALCANCE DE LAS DECISIONES.';
+
+    let facturasCargadas = []; // Almacén global para filtrado en tiempo real
+
+    document.querySelectorAll('img[data-logo]').forEach(img => {
+      img.src = LOGOS[img.dataset.logo].src;
+    });
+
+    window.onload = function() {
+      cargarDatos();
+    };
+
+    function formatoMoneda(n) {
+      return '$' + Number(n || 0).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+
+    function cargarDatos() {
+      document.getElementById('tabla-body').innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem;">Sincronizando con Google Sheets...</td></tr>';
+
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run
+          .withSuccessHandler(renderizarDashboard)
+          .withFailureHandler(function(err) {
+            document.getElementById('tabla-body').innerHTML = '<tr><td colspan="8" style="text-align:center; color:red; padding: 2rem;">Error de conexión: ' + err + '</td></tr>';
+          })
+          .obtenerDatosDashboard();
+      }
+    }
+
+    function renderizarDashboard(data) {
+      if (!data) return;
+
+      if (data.error) {
+        document.getElementById('tabla-body').innerHTML = '<tr><td colspan="8" style="text-align:center; color:red; padding: 2rem;">Error en hoja de cálculo: ' + data.error + '</td></tr>';
+        return;
+      }
+
+      facturasCargadas = data.pendientes || [];
+      filtrarTabla(); // Aplica filtros e imprime la tabla
+    }
+
+    // FACTURAS QUE CUMPLEN LOS FILTROS ACTUALES (MISMA LÓGICA PARA PANTALLA Y PDF)
+    function obtenerFacturasFiltradas() {
+      const textoBusqueda = document.getElementById('input-busqueda').value.toLowerCase();
+      const filtroEstatus = document.getElementById('select-filtro-estatus').value;
+
+      return facturasCargadas.filter(item => {
+        let coincideTexto = item.cliente.toLowerCase().includes(textoBusqueda) ||
+                            item.folio.toLowerCase().includes(textoBusqueda) ||
+                            item.concepto.toLowerCase().includes(textoBusqueda) ||
+                            (item.uuid && item.uuid.toLowerCase().includes(textoBusqueda));
+
+        let coincideEstatus = (filtroEstatus === "TODOS") || (item.estatus === filtroEstatus);
+
+        return coincideTexto && coincideEstatus;
+      });
+    }
+
+    // 1. FUNCIÓN DE FILTRADO EN TIEMPO REAL
+    function filtrarTabla() {
+      let facturasFiltradas = obtenerFacturasFiltradas();
+
+      // Recalcular métricas para los datos visibles
+      let totalPendiente = facturasFiltradas.reduce((sum, item) => sum + item.total, 0);
+      document.getElementById('metric-total-pendiente').innerText = formatoMoneda(totalPendiente);
+      document.getElementById('metric-cant-pendientes').innerText = facturasFiltradas.length;
+
+      let tbody = document.getElementById('tabla-body');
+      tbody.innerHTML = '';
+
+      if (facturasFiltradas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem; color: #2f855a; font-weight:700;">No se encontraron facturas coincidentes.</td></tr>';
+        return;
+      }
+
+      facturasFiltradas.forEach(item => {
+        let tr = document.createElement('tr');
+        let uuidMostrar = item.uuid ? `<span class="uuid-tag">${item.uuid}...</span>` : 'N/A';
+        tr.innerHTML = `
+          <td><strong>${item.folio}</strong></td>
+          <td>${uuidMostrar}</td>
+          <td>${item.fecha}</td>
+          <td>${item.cliente}</td>
+          <td><small style="color:var(--text-muted);">${item.concepto}</small></td>
+          <td><strong>${formatoMoneda(item.total)}</strong></td>
+          <td><span style="font-weight:700; color: #d69e2e;">${item.estatus}</span></td>
+          <td>
+            <select class="select-status" onchange="cambiarEstatus(${item.numFila}, this.value)">
+              <option value="" selected disabled>Cambiar a...</option>
+              <option value="3. Pagada">🟢 3. Pagada</option>
+              <option value="1. Pendiente de Pago">🔴 1. Pendiente</option>
+              <option value="4. Cancelada">⚪ 4. Cancelada</option>
+            </select>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function cambiarEstatus(numFila, nuevoEstatus) {
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run
+          .withSuccessHandler(function() {
+            cargarDatos();
+          })
+          .actualizarEstatusFactura(numFila, nuevoEstatus);
+      }
+    }
+
+    // 2. ESTADO DE CUENTA EN PDF (TAMAÑO CARTA HORIZONTAL, TABLA PAGINADA SIN CORTES)
+    function generarPDF() {
+      let facturasParaPDF = obtenerFacturasFiltradas();
+
+      if (facturasParaPDF.length === 0) {
+        alert("No hay facturas visibles para generar el Estado de Cuenta.");
+        return;
+      }
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("No se pudo cargar el generador de PDF. Revisa tu conexión y vuelve a intentarlo.");
+        return;
+      }
+
+      const boton = document.getElementById('btn-pdf');
+      boton.disabled = true;
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'letter', orientation: 'landscape' });
+
+        const AZUL = [38, 42, 54];
+        const AMARILLO = [255, 188, 6];
+        const GRIS = [107, 114, 128];
+        const ROJO = [197, 48, 48];
+
+        const anchoPag = doc.internal.pageSize.getWidth();
+        const altoPag = doc.internal.pageSize.getHeight();
+        const margen = 12;
+        const altoEncabezado = 24;
+        const altoPie = 20;
+
+        const hoy = new Date();
+        const fechaTexto = hoy.toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+        const total = facturasParaPDF.reduce((sum, item) => sum + item.total, 0);
+
+        const busqueda = document.getElementById('input-busqueda').value.trim();
+        const estatusSel = document.getElementById('select-filtro-estatus');
+        const filtros = [];
+        if (busqueda) filtros.push('Búsqueda: "' + busqueda + '"');
+        if (estatusSel.value !== 'TODOS') filtros.push('Estatus: ' + estatusSel.value);
+
+        // ENCABEZADO EN CADA PÁGINA: BANDA AZUL DOXUS CON LOGOTIPO Y LÍNEA AMARILLA
+        function dibujarEncabezado() {
+          doc.setFillColor(...AZUL);
+          doc.rect(0, 0, anchoPag, altoEncabezado, 'F');
+          doc.setFillColor(...AMARILLO);
+          doc.rect(0, altoEncabezado, anchoPag, 1.2, 'F');
+
+          const altoLogo = 9;
+          const anchoLogo = altoLogo * LOGOS.doxus.w / LOGOS.doxus.h;
+          doc.addImage(LOGOS.doxus.src, 'PNG', margen, (altoEncabezado - altoLogo) / 2, anchoLogo, altoLogo);
+
+          doc.setTextColor(255, 255, 255);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(13);
+          doc.text('ESTADO DE CUENTA DE COBRANZA', anchoPag - margen, 11, { align: 'right' });
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.setTextColor(220, 223, 230);
+          doc.text('Fecha de emisión: ' + fechaTexto + '   |   Documento oficial de control', anchoPag - margen, 17, { align: 'right' });
+        }
+
+        // PIE EN CADA PÁGINA: FIRMA, AVISO Y NÚMERO DE PÁGINA
+        function dibujarPie(numPagina, totalPaginas) {
+          const yLinea = altoPag - altoPie + 2;
+          doc.setDrawColor(233, 236, 239);
+          doc.setLineWidth(0.3);
+          doc.line(margen, yLinea, anchoPag - margen, yLinea);
+
+          doc.setTextColor(...AZUL);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.5);
+          doc.text(FIRMA, margen, yLinea + 4.5);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(...GRIS);
+          doc.text(COPYRIGHT, margen, yLinea + 8.5);
+          doc.text('Página ' + numPagina + ' de ' + totalPaginas, anchoPag - margen, yLinea + 4.5, { align: 'right' });
+
+          doc.setFontSize(6);
+          doc.setTextColor(156, 163, 175);
+          const aviso = doc.splitTextToSize(AVISO, anchoPag - margen * 2);
+          doc.text(aviso, margen, yLinea + 12);
+        }
+
+        // RESUMEN FINANCIERO (SOLO PRIMERA PÁGINA)
+        let y = altoEncabezado + 8;
+        const anchoResumen = anchoPag - margen * 2;
+        doc.setFillColor(...AMARILLO);
+        doc.roundedRect(margen, y, anchoResumen, 22, 3, 3, 'F');
+
+        const cajas = [
+          { etiqueta: 'MONTO PENDIENTE TOTAL', valor: formatoMoneda(total), color: ROJO },
+          { etiqueta: 'TOTAL DE FACTURAS ACTIVAS', valor: String(facturasParaPDF.length), color: AZUL }
+        ];
+        const anchoCaja = (anchoResumen - 12) / 2;
+        cajas.forEach((caja, i) => {
+          const x = margen + 4 + i * (anchoCaja + 4);
+          doc.setFillColor(255, 241, 196);
+          doc.roundedRect(x, y + 3, anchoCaja, 16, 2, 2, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.5);
+          doc.setTextColor(...AZUL);
+          doc.text(caja.etiqueta, x + anchoCaja / 2, y + 8, { align: 'center' });
+          doc.setFontSize(15);
+          doc.setTextColor(...caja.color);
+          doc.text(caja.valor, x + anchoCaja / 2, y + 15.5, { align: 'center' });
+        });
+        y += 22 + 8;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(...AZUL);
+        doc.text('Desglose de comprobantes pendientes', margen, y);
+        if (filtros.length) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(...GRIS);
+          doc.text('Filtros aplicados: ' + filtros.join('  ·  '), anchoPag - margen, y, { align: 'right' });
+        }
+        y += 3;
+
+        // TABLA: SE PAGINA SOLA, REPITE ENCABEZADOS Y NUNCA PARTE UNA FILA ENTRE PÁGINAS
+        doc.autoTable({
+          startY: y,
+          margin: { top: altoEncabezado + 8, bottom: altoPie + 4, left: margen, right: margen },
+          head: [['Folio', 'UUID', 'Fecha', 'Cliente', 'Concepto', 'Monto', 'Estatus']],
+          body: facturasParaPDF.map(item => [
+            item.folio,
+            item.uuid ? item.uuid : 'N/A',
+            item.fecha,
+            item.cliente,
+            item.concepto,
+            formatoMoneda(item.total),
+            item.estatus
+          ]),
+          foot: [['', '', '', '', 'TOTAL', formatoMoneda(total), '']],
+          showHead: 'everyPage',
+          showFoot: 'lastPage',
+          rowPageBreak: 'avoid',
+          theme: 'plain',
+          styles: { font: 'helvetica', fontSize: 8, cellPadding: { top: 2.2, bottom: 2.2, left: 2.5, right: 2.5 }, textColor: [17, 24, 39], overflow: 'linebreak', valign: 'middle', lineColor: [233, 236, 239], lineWidth: { bottom: 0.25 } },
+          headStyles: { fillColor: AZUL, textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5, lineWidth: 0 },
+          footStyles: { fillColor: [248, 249, 250], textColor: AZUL, fontStyle: 'bold', fontSize: 9, lineWidth: 0 },
+          alternateRowStyles: { fillColor: [250, 250, 251] },
+          columnStyles: {
+            0: { cellWidth: 18, fontStyle: 'bold' },
+            1: { cellWidth: 24, font: 'courier', fontSize: 7.5 },
+            2: { cellWidth: 22 },
+            3: { cellWidth: 52 },
+            4: { cellWidth: 'auto', textColor: [75, 85, 99], fontSize: 7.5 },
+            5: { cellWidth: 28, halign: 'right', fontStyle: 'bold' },
+            6: { cellWidth: 30, halign: 'center' }
+          },
+          didParseCell: function(data) {
+            if (data.section === 'foot' && data.column.index === 4) data.cell.styles.halign = 'right';
+            if (data.section === 'head' && data.column.index === 5) data.cell.styles.halign = 'right';
+            if (data.section === 'head' && data.column.index === 6) data.cell.styles.halign = 'center';
+          }
+        });
+
+        // ENCABEZADO Y PIE EN TODAS LAS PÁGINAS, CON "PÁGINA X DE Y"
+        const totalPaginas = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= totalPaginas; i++) {
+          doc.setPage(i);
+          dibujarEncabezado();
+          dibujarPie(i, totalPaginas);
+        }
+
+        doc.save(`DOXUS_Estado_de_Cuenta_${hoy.toISOString().slice(0,10)}.pdf`);
+      } catch (e) {
+        alert('No se pudo generar el PDF: ' + e.message);
+      } finally {
+        boton.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

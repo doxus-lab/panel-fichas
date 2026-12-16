@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOXUS - Dashboard de Cobranza y Facturación</title>
+
+  <!-- TIPOGRAFÍA INTER DE GOOGLE FONTS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- JSPDF + AUTOTABLE: ESTADO DE CUENTA EN PDF CON TABLA REAL (SIN CORTES ENTRE PÁGINAS) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    /* 🎨 REGLAS Y PALETA OBLIGATORIA DOXUS */
+    :root {
+      --bg-page: #ffffff;
+      --primary: #262a36;        /* Azul Doxus */
+      --accent: #Ffbc06;          /* Amarillo Vibrante */
+      --card-bg: #f8f9fa;        /* Fondo Gris Cards */
+      --border-color: #e9ecef;    /* Bordes sutiles */
+      --text-main: #111827;
+      --text-muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* BARRA SUPERIOR FIJA (STICKY NAV) */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      background-color: var(--primary);
+      border-bottom: 3px solid var(--accent);
+      z-index: 1000;
+      padding: 0.9rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .logo-img {
+      height: 32px;
+      width: auto;
+      display: block;
+    }
+
+    .logo-fallback {
+      width: 36px;
+      height: 36px;
+      background-color: var(--accent);
+      color: var(--primary);
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    .nav-title {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      padding-left: 0.9rem;
+      border-left: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .btn-action {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-action:hover {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    .btn-action:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-pdf {
+      background-color: var(--accent);
+      color: var(--primary);
+      border: none;
+    }
+
+    .btn-pdf:hover {
+      opacity: 0.9;
+    }
+
+    /* LAYOUT PRINCIPAL */
+    .main-container {
+      max-width: 1200px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .card-presentation {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.02);
+    }
+
+    .card-index {
+      position: absolute;
+      top: 1.5rem;
+      right: 2rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      opacity: 0.4;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    /* RESUMEN DE SALDOS (AMARILLO DOXUS) */
+    .resumen-financiero {
+      background-color: var(--accent);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      color: var(--primary);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      text-align: center;
+    }
+
+    .fin-card {
+      background: rgba(255, 255, 255, 0.65);
+      padding: 1.25rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .fin-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+
+    .fin-amount {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    /* BARRA DE FILTROS EN TIEMPO REAL */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 250px;
+      padding: 0.65rem 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      outline: none;
+      font-size: 0.875rem;
+      transition: border 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .select-filter {
+      padding: 0.65rem 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      outline: none;
+      font-size: 0.875rem;
+      background-color: #ffffff;
+      cursor: pointer;
+    }
+
+    /* TABLA DE COBRANZA */
+    .table-responsive {
+      overflow-x: auto;
+      background: #ffffff;
+      border-radius: 1rem;
+      border: 1px solid var(--border-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 0.85rem 1rem;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td:nth-child(1), td:nth-child(3) {
+      white-space: nowrap;
+    }
+
+    .select-status {
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      font-weight: 600;
+      outline: none;
+      background-color: var(--card-bg);
+      cursor: pointer;
+    }
+
+    .uuid-tag {
+      background: #e9ecef;
+      color: #495057;
+      font-family: monospace;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    /* FOOTER */
+    footer {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 3rem 1.5rem;
+      margin-top: 4rem;
+      text-align: center;
+    }
+
+    .footer-logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-logo-img {
+      height: 40px;
+      width: auto;
+      display: block;
+    }
+
+    .footer-partner-img {
+      height: 38px;
+      width: auto;
+      display: block;
+      padding-left: 2rem;
+      border-left: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .footer-signature {
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-copyright {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-disclaimer {
+      font-size: 0.7rem;
+      opacity: 0.5;
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    /* 🖨️ IMPRESIÓN DESDE EL NAVEGADOR (CTRL/CMD + P): SIN CORTES NI CONTROLES */
+    @media print {
+      @page { size: letter landscape; margin: 12mm 10mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-size: 10pt; }
+      .sticky-nav { position: static; padding: 0.6rem 1rem; }
+      .nav-actions, .filter-bar, .card-index { display: none !important; }
+      .main-container { max-width: none; margin: 1rem 0; padding: 0; }
+      .card-presentation { box-shadow: none; border: none; padding: 0; margin-bottom: 1rem; background: #ffffff; border-radius: 0; }
+      .section-title { font-size: 14pt; margin-bottom: 0.6rem; }
+      .resumen-financiero { padding: 0.8rem; border-radius: 0.6rem; }
+      .fin-amount { font-size: 16pt; }
+      .table-responsive { overflow: visible; border-radius: 0; border: none; }
+      table { font-size: 8.5pt; }
+      thead { display: table-header-group; }
+      tr, td, th { page-break-inside: avoid; break-inside: avoid; }
+      th, td { padding: 0.35rem 0.5rem; }
+      th:last-child, td:last-child { display: none; }  /* columna "Cambiar Estatus" */
+      footer { margin-top: 1rem; padding: 1rem; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY NAV -->
+  <nav class="sticky-nav">
+    <div class="logo-container">
+      <img data-logo="doxus" alt="DOXUS" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="logo-fallback" style="display:none;">D</div>
+      <span class="nav-title">Cobranza y Facturación</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-action btn-pdf" id="btn-pdf" onclick="generarPDF()">📄 Exportar Estado de Cuenta PDF</button>
+      <button class="btn-action" onclick="cargarDatos()">🔄 Sincronizar XLS</button>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD PRINCIPAL -->
+  <main class="main-container">
+
+    <!-- RESUMEN DE SALDOS -->
+    <section class="card-presentation">
+      <span class="card-index">APARTADO 01</span>
+      <h2 class="section-title">Resumen Financiero de Cobranza</h2>
+      <div class="resumen-financiero">
+        <div class="fin-card">
+          <div class="fin-label">Saldo Pendiente por Cobrar</div>
+          <div class="fin-amount" id="metric-total-pendiente" style="color: #c53030;">Cargando...</div>
+        </div>
+        <div class="fin-card">
+          <div class="fin-label">Facturas Activas Pendientes</div>
+          <div class="fin-amount" id="metric-cant-pendientes" style="color: var(--primary);">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLA DE FACTURAS CON FILTROS -->
+    <section class="card-presentation">
+      <span class="card-index">APARTADO 02</span>
+      <h2 class="section-title">Facturas por Validar y Cobrar</h2>
+
+      <!-- CONTROLES DE FILTRADO -->
+      <div class="filter-bar">
+        <input type="text" id="input-busqueda" class="search-input" placeholder="🔍 Buscar por cliente, folio o concepto..." oninput="filtrarTabla()">
+        <select id="select-filtro-estatus" class="select-filter" onchange="filtrarTabla()">
+          <option value="TODOS">Todos los estatus activos</option>
+          <option value="1. Pendiente de Pago">🔴 1. Pendiente de Pago</option>
+          <option value="2. Recibida">🟡 2. Recibida</option>
+        </select>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Folio Int.</th>
+              <th>UUID (Fiscal)</th>
+              <th>Fecha</th>
+              <th>Cliente / Receptor</th>
+              <th>Concepto</th>
+              <th>Total ($)</th>
+              <th>Estatus Actual</th>
+              <th>Cambiar Estatus</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-body">
+            <tr><td colspan="8" style="text-align:center; padding: 2rem;">Cargando información desde Google Sheets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logos">
+      <div class="logo-container">
+        <img data-logo="doxus" alt="DOXUS" class="footer-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="logo-fallback" style="display:none; width:43px; height:43px; font-size:1.4rem;">D</div>
+      </div>
+      <img data-logo="coparmex" alt="COPARMEX" class="footer-partner-img" onerror="this.style.display='none';">
+    </div>
+    <div class="footer-signature">Maximiliano Aréchiga-Morales</div>
+    <div class="footer-copyright">© 2026 DOXUS - TODOS LOS DERECHOS RESERVADOS</div>
+    <div class="footer-disclaimer">
+      LA INFORMACIÓN PRESENTADA AQUÍ ES UN RESUMEN GENERAL DE LA OPERACIÓN QUE FUE REFERIDA PARA SU REVISIÓN. SE RECOMIENDA CONSULTAR CADA CONTRATO RELACIONADO Y COMENTAR CON EL PROFESIONISTA DE SU CONFIANZA EL ALCANCE DE LAS DECISIONES.
+    </div>
+  </footer>
+
+  <!-- LÓGICA DE JAVASCRIPT -->
+  <script>
+    // LOGOTIPOS INCRUSTADOS (PNG BLANCO, BASE64) PARA QUE SIEMPRE CARGUEN EN APPS SCRIPT Y EN EL PDF
+    const LOGOS = {
+      doxus: { src: 'data:image/png;base64,__LOGO_DOXUS__', w: __LOGO_DOXUS_W__, h: __LOGO_DOXUS_H__ },
+      coparmex: { src: 'data:image/png;base64,__LOGO_COPARMEX__', w: __LOGO_COPARMEX_W__, h: __LOGO_COPARMEX_H__ }
+    };
+
+    const FIRMA = 'MAXIMILIANO ARÉCHIGA-MORALES';
+    const COPYRIGHT = '© 2026 DOXUS - TODOS LOS DERECHOS RESERVADOS';
+    const AVISO = 'LA INFORMACIÓN PRESENTADA AQUÍ ES UN RESUMEN GENERAL DE LA OPERACIÓN QUE FUE REFERIDA PARA SU REVISIÓN. SE RECOMIENDA CONSULTAR CADA CONTRATO RELACIONADO Y COMENTAR CON EL PROFESIONISTA DE SU CONFIANZA EL ALCANCE DE LAS DECISIONES.';
+
+    let facturasCargadas = []; // Almacén global para filtrado en tiempo real
+
+    document.querySelectorAll('img[data-logo]').forEach(img => {
+      img.src = LOGOS[img.dataset.logo].src;
+    });
+
+    window.onload = function() {
+      cargarDatos();
+    };
+
+    function formatoMoneda(n) {
+      return '$' + Number(n || 0).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+
+    function cargarDatos() {
+      document.getElementById('tabla-body').innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem;">Sincronizando con Google Sheets...</td></tr>';
+
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run
+          .withSuccessHandler(renderizarDashboard)
+          .withFailureHandler(function(err) {
+            document.getElementById('tabla-body').innerHTML = '<tr><td colspan="8" style="text-align:center; color:red; padding: 2rem;">Error de conexión: ' + err + '</td></tr>';
+          })
+          .obtenerDatosDashboard();
+      }
+    }
+
+    function renderizarDashboard(data) {
+      if (!data) return;
+
+      if (data.error) {
+        document.getElementById('tabla-body').innerHTML = '<tr><td colspan="8" style="text-align:center; color:red; padding: 2rem;">Error en hoja de cálculo: ' + data.error + '</td></tr>';
+        return;
+      }
+
+      facturasCargadas = data.pendientes || [];
+      filtrarTabla(); // Aplica filtros e imprime la tabla
+    }
+
+    // FACTURAS QUE CUMPLEN LOS FILTROS ACTUALES (MISMA LÓGICA PARA PANTALLA Y PDF)
+    function obtenerFacturasFiltradas() {
+      const textoBusqueda = document.getElementById('input-busqueda').value.toLowerCase();
+      const filtroEstatus = document.getElementById('select-filtro-estatus').value;
+
+      return facturasCargadas.filter(item => {
+        let coincideTexto = item.cliente.toLowerCase().includes(textoBusqueda) ||
+                            item.folio.toLowerCase().includes(textoBusqueda) ||
+                            item.concepto.toLowerCase().includes(textoBusqueda) ||
+                            (item.uuid && item.uuid.toLowerCase().includes(textoBusqueda));
+
+        let coincideEstatus = (filtroEstatus === "TODOS") || (item.estatus === filtroEstatus);
+
+        return coincideTexto && coincideEstatus;
+      });
+    }
+
+    // 1. FUNCIÓN DE FILTRADO EN TIEMPO REAL
+    function filtrarTabla() {
+      let facturasFiltradas = obtenerFacturasFiltradas();
+
+      // Recalcular métricas para los datos visibles
+      let totalPendiente = facturasFiltradas.reduce((sum, item) => sum + item.total, 0);
+      document.getElementById('metric-total-pendiente').innerText = formatoMoneda(totalPendiente);
+      document.getElementById('metric-cant-pendientes').innerText = facturasFiltradas.length;
+
+      let tbody = document.getElementById('tabla-body');
+      tbody.innerHTML = '';
+
+      if (facturasFiltradas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem; color: #2f855a; font-weight:700;">No se encontraron facturas coincidentes.</td></tr>';
+        return;
+      }
+
+      facturasFiltradas.forEach(item => {
+        let tr = document.createElement('tr');
+        let uuidMostrar = item.uuid ? `<span class="uuid-tag">${item.uuid}...</span>` : 'N/A';
+        tr.innerHTML = `
+          <td><strong>${item.folio}</strong></td>
+          <td>${uuidMostrar}</td>
+          <td>${item.fecha}</td>
+          <td>${item.cliente}</td>
+          <td><small style="color:var(--text-muted);">${item.concepto}</small></td>
+          <td><strong>${formatoMoneda(item.total)}</strong></td>
+          <td><span style="font-weight:700; color: #d69e2e;">${item.estatus}</span></td>
+          <td>
+            <select class="select-status" onchange="cambiarEstatus(${item.numFila}, this.value)">
+              <option value="" selected disabled>Cambiar a...</option>
+              <option value="3. Pagada">🟢 3. Pagada</option>
+              <option value="1. Pendiente de Pago">🔴 1. Pendiente</option>
+              <option value="4. Cancelada">⚪ 4. Cancelada</option>
+            </select>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function cambiarEstatus(numFila, nuevoEstatus) {
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run
+          .withSuccessHandler(function() {
+            cargarDatos();
+          })
+          .actualizarEstatusFactura(numFila, nuevoEstatus);
+      }
+    }
+
+    // 2. ESTADO DE CUENTA EN PDF (TAMAÑO CARTA HORIZONTAL, TABLA PAGINADA SIN CORTES)
+    function generarPDF() {
+      let facturasParaPDF = obtenerFacturasFiltradas();
+
+      if (facturasParaPDF.length === 0) {
+        alert("No hay facturas visibles para generar el Estado de Cuenta.");
+        return;
+      }
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("No se pudo cargar el generador de PDF. Revisa tu conexión y vuelve a intentarlo.");
+        return;
+      }
+
+      const boton = document.getElementById('btn-pdf');
+      boton.disabled = true;
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'letter', orientation: 'landscape' });
+
+        const AZUL = [38, 42, 54];
+        const AMARILLO = [255, 188, 6];
+        const GRIS = [107, 114, 128];
+        const ROJO = [197, 48, 48];
+
+        const anchoPag = doc.internal.pageSize.getWidth();
+        const altoPag = doc.internal.pageSize.getHeight();
+        const margen = 12;
+        const altoEncabezado = 24;
+        const altoPie = 20;
+
+        const hoy = new Date();
+        const fechaTexto = hoy.toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+        const total = facturasParaPDF.reduce((sum, item) => sum + item.total, 0);
+
+        const busqueda = document.getElementById('input-busqueda').value.trim();
+        const estatusSel = document.getElementById('select-filtro-estatus');
+        const filtros = [];
+        if (busqueda) filtros.push('Búsqueda: "' + busqueda + '"');
+        if (estatusSel.value !== 'TODOS') filtros.push('Estatus: ' + estatusSel.value);
+
+        // ENCABEZADO EN CADA PÁGINA: BANDA AZUL DOXUS CON LOGOTIPO Y LÍNEA AMARILLA
+        function dibujarEncabezado() {
+          doc.setFillColor(...AZUL);
+          doc.rect(0, 0, anchoPag, altoEncabezado, 'F');
+          doc.setFillColor(...AMARILLO);
+          doc.rect(0, altoEncabezado, anchoPag, 1.2, 'F');
+
+          const altoLogo = 9;
+          const anchoLogo = altoLogo * LOGOS.doxus.w / LOGOS.doxus.h;
+          doc.addImage(LOGOS.doxus.src, 'PNG', margen, (altoEncabezado - altoLogo) / 2, anchoLogo, altoLogo);
+
+          doc.setTextColor(255, 255, 255);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(13);
+          doc.text('ESTADO DE CUENTA DE COBRANZA', anchoPag - margen, 11, { align: 'right' });
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.setTextColor(220, 223, 230);
+          doc.text('Fecha de emisión: ' + fechaTexto + '   |   Documento oficial de control', anchoPag - margen, 17, { align: 'right' });
+        }
+
+        // PIE EN CADA PÁGINA: FIRMA, AVISO Y NÚMERO DE PÁGINA
+        function dibujarPie(numPagina, totalPaginas) {
+          const yLinea = altoPag - altoPie + 2;
+          doc.setDrawColor(233, 236, 239);
+          doc.setLineWidth(0.3);
+          doc.line(margen, yLinea, anchoPag - margen, yLinea);
+
+          doc.setTextColor(...AZUL);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.5);
+          doc.text(FIRMA, margen, yLinea + 4.5);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(...GRIS);
+          doc.text(COPYRIGHT, margen, yLinea + 8.5);
+          doc.text('Página ' + numPagina + ' de ' + totalPaginas, anchoPag - margen, yLinea + 4.5, { align: 'right' });
+
+          doc.setFontSize(6);
+          doc.setTextColor(156, 163, 175);
+          const aviso = doc.splitTextToSize(AVISO, anchoPag - margen * 2);
+          doc.text(aviso, margen, yLinea + 12);
+        }
+
+        // RESUMEN FINANCIERO (SOLO PRIMERA PÁGINA)
+        let y = altoEncabezado + 8;
+        const anchoResumen = anchoPag - margen * 2;
+        doc.setFillColor(...AMARILLO);
+        doc.roundedRect(margen, y, anchoResumen, 22, 3, 3, 'F');
+
+        const cajas = [
+          { etiqueta: 'MONTO PENDIENTE TOTAL', valor: formatoMoneda(total), color: ROJO },
+          { etiqueta: 'TOTAL DE FACTURAS ACTIVAS', valor: String(facturasParaPDF.length), color: AZUL }
+        ];
+        const anchoCaja = (anchoResumen - 12) / 2;
+        cajas.forEach((caja, i) => {
+          const x = margen + 4 + i * (anchoCaja + 4);
+          doc.setFillColor(255, 241, 196);
+          doc.roundedRect(x, y + 3, anchoCaja, 16, 2, 2, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.5);
+          doc.setTextColor(...AZUL);
+          doc.text(caja.etiqueta, x + anchoCaja / 2, y + 8, { align: 'center' });
+          doc.setFontSize(15);
+          doc.setTextColor(...caja.color);
+          doc.text(caja.valor, x + anchoCaja / 2, y + 15.5, { align: 'center' });
+        });
+        y += 22 + 8;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(...AZUL);
+        doc.text('Desglose de comprobantes pendientes', margen, y);
+        if (filtros.length) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(...GRIS);
+          doc.text('Filtros aplicados: ' + filtros.join('  ·  '), anchoPag - margen, y, { align: 'right' });
+        }
+        y += 3;
+
+        // TABLA: SE PAGINA SOLA, REPITE ENCABEZADOS Y NUNCA PARTE UNA FILA ENTRE PÁGINAS
+        doc.autoTable({
+          startY: y,
+          margin: { top: altoEncabezado + 8, bottom: altoPie + 4, left: margen, right: margen },
+          head: [['Folio', 'UUID', 'Fecha', 'Cliente', 'Concepto', 'Monto', 'Estatus']],
+          body: facturasParaPDF.map(item => [
+            item.folio,
+            item.uuid ? item.uuid : 'N/A',
+            item.fecha,
+            item.cliente,
+            item.concepto,
+            formatoMoneda(item.total),
+            item.estatus
+          ]),
+          foot: [['', '', '', '', 'TOTAL', formatoMoneda(total), '']],
+          showHead: 'everyPage',
+          showFoot: 'lastPage',
+          rowPageBreak: 'avoid',
+          theme: 'plain',
+          styles: { font: 'helvetica', fontSize: 8, cellPadding: { top: 2.2, bottom: 2.2, left: 2.5, right: 2.5 }, textColor: [17, 24, 39], overflow: 'linebreak', valign: 'middle', lineColor: [233, 236, 239], lineWidth: { bottom: 0.25 } },
+          headStyles: { fillColor: AZUL, textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5, lineWidth: 0 },
+          footStyles: { fillColor: [248, 249, 250], textColor: AZUL, fontStyle: 'bold', fontSize: 9, lineWidth: 0 },
+          alternateRowStyles: { fillColor: [250, 250, 251] },
+          columnStyles: {
+            0: { cellWidth: 18, fontStyle: 'bold' },
+            1: { cellWidth: 24, font: 'courier', fontSize: 7.5 },
+            2: { cellWidth: 22 },
+            3: { cellWidth: 52 },
+            4: { cellWidth: 'auto', textColor: [75, 85, 99], fontSize: 7.5 },
+            5: { cellWidth: 28, halign: 'right', fontStyle: 'bold' },
+            6: { cellWidth: 30, halign: 'center' }
+          },
+          didParseCell: function(data) {
+            if (data.section === 'foot' && data.column.index === 4) data.cell.styles.halign = 'right';
+            if (data.section === 'head' && data.column.index === 5) data.cell.styles.halign = 'right';
+            if (data.section === 'head' && data.column.index === 6) data.cell.styles.halign = 'center';
+          }
+        });
+
+        // ENCABEZADO Y PIE EN TODAS LAS PÁGINAS, CON "PÁGINA X DE Y"
+        const totalPaginas = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= totalPaginas; i++) {
+          doc.setPage(i);
+          dibujarEncabezado();
+          dibujarPie(i, totalPaginas);
+        }
+
+        doc.save(`DOXUS_Estado_de_Cuenta_${hoy.toISOString().slice(0,10)}.pdf`);
+      } catch (e) {
+        alert('No se pudo generar el PDF: ' + e.message);
+      } finally {
+        boton.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
