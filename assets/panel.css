@@ -61,6 +61,7 @@
 
 /* ---------- Modo Organizar ---------- */
 .org-botones { display: flex; gap: 0.5rem; }
+.org-btn[hidden] { display: none; }
 .org-btn { font: inherit; font-size: 0.82rem; font-weight: 800; border-radius: 999px; padding: 0.55rem 1.05rem; cursor: pointer; border: 2px solid var(--doxus-blue); background: #fff; color: var(--doxus-blue); text-decoration: none; display: inline-block; transition: var(--transition); }
 .org-btn:hover { background: var(--doxus-blue); color: var(--doxus-yellow); }
 .org-btn-pri { background: var(--doxus-yellow); border-color: var(--doxus-yellow); color: var(--doxus-blue); }
