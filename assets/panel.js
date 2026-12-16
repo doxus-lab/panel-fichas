@@ -15,6 +15,12 @@
     var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     var GRUPOS = ['marca', 'cliente', 'tema', 'estatus', 'formato'];
     var BORRADOR = 'doxus_panel_agrupacion_borrador'; // cambios sin publicar (este navegador)
+
+    /* Dónde se guarda la organización. Hoy: GitHub (con la llave de cada navegador).
+       Al migrar a Hostinger: { tipo: 'servidor', url: 'api/guardar.php' } y la
+       función guardarRegistro() usa ese camino; nada más del panel cambia. */
+    var GUARDADO = { tipo: 'github', repo: 'doxus-lab/panel-fichas', rama: 'main', archivo: 'registro.json' };
+    var LLAVE_TOKEN = 'doxus_panel_github_token';
     var $ = function (id) { return document.getElementById(id); };
 
     var registro = null;       // registro.json tal como se leyó
@@ -330,7 +336,85 @@
         if (!window.confirm('¿Descartar los cambios sin publicar y volver a la organización publicada?')) return;
         agrup = copia(publicada); cambio();
     });
-    $('btn-guardar').addEventListener('click', function () { $('copiado').textContent = ''; $('org-modal').hidden = false; });
+    /* ---------- guardar (separado para poder cambiar de destino al migrar) ---------- */
+    function aBase64(txt) { return btoa(unescape(encodeURIComponent(txt))); }
+    function deBase64(b) { return decodeURIComponent(escape(atob((b || '').replace(/\n/g, '')))); }
+    function token() { try { return localStorage.getItem(LLAVE_TOKEN) || ''; } catch (e) { return ''; } }
+
+    /* Recibe la agrupación y la publica. Devuelve una promesa. */
+    function guardarRegistro(agrupacion) {
+        if (GUARDADO.tipo === 'servidor') {
+            return fetch(GUARDADO.url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agrupacion: agrupacion }) })
+                .then(function (r) { if (!r.ok) throw new Error('servidor ' + r.status); });
+        }
+        var api = 'https://api.github.com/repos/' + GUARDADO.repo + '/contents/' + GUARDADO.archivo;
+        var cab = { 'Authorization': 'Bearer ' + token(), 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+        // 1) se lee la versión más reciente (por si alguien cambió otra parte del archivo)
+        return fetch(api + '?ref=' + GUARDADO.rama + '&t=' + Date.now(), { headers: cab, cache: 'no-store' })
+            .then(function (r) { if (!r.ok) throw new Error('github ' + r.status); return r.json(); })
+            .then(function (actual) {
+                var reg = JSON.parse(deBase64(actual.content));
+                reg.actualizado = new Date().toISOString().slice(0, 10);
+                reg.agrupacion = agrupacion;
+                var txt = JSON.stringify(reg, null, 2) + '\n';
+                // 2) se escribe solo el apartado "agrupacion", sobre esa versión
+                return fetch(api, {
+                    method: 'PUT', headers: cab,
+                    body: JSON.stringify({ message: 'Panel: nueva organización de fichas por cliente', content: aBase64(txt), sha: actual.sha, branch: GUARDADO.rama })
+                }).then(function (r) { if (!r.ok) throw new Error('github ' + r.status); registro = reg; });
+            });
+    }
+    function estado(txt, clase) { var e = $('pub-estado'); e.textContent = txt; e.className = 'pub-estado ' + (clase || ''); }
+    function abrirPublicar() {
+        $('copiado').textContent = '';
+        var necesita = GUARDADO.tipo === 'github' && !token();
+        $('pub-llave').hidden = !necesita;
+        $('pub-olvidar').hidden = necesita || GUARDADO.tipo !== 'github';
+        $('btn-publicar').disabled = false;
+        $('btn-publicar').textContent = necesita ? 'Guardar llave y publicar' : 'Publicar';
+        estado(hayPendientes() ? '' : 'No hay cambios por publicar.', '');
+        $('org-modal').hidden = false;
+    }
+    function publicar() {
+        if (GUARDADO.tipo === 'github' && !token()) {
+            var t = $('pub-token').value.trim();
+            if (!/^(github_pat_|ghp_)/.test(t)) { estado('Pegue la llave completa; empieza con github_pat_.', 'error'); return; }
+            try { localStorage.setItem(LLAVE_TOKEN, t); } catch (e) {}
+            $('pub-token').value = '';
+            $('pub-llave').hidden = true; $('pub-olvidar').hidden = false;
+        }
+        var boton = $('btn-publicar'); boton.disabled = true;
+        estado('Publicando…', 'trabajando');
+        var envio = ordenada(agrup);
+        guardarRegistro(envio).then(function () {
+            publicada = copia(envio);
+            try { localStorage.removeItem(BORRADOR); } catch (e) {}
+            pintarClientes();
+            estado('✓ Publicado. En 1 o 2 minutos se verá igual en cualquier computadora.', 'ok');
+            boton.textContent = 'Publicar';
+        }).catch(function (err) {
+            boton.disabled = false;
+            var m = String(err && err.message || '');
+            if (/ 401| 403| 404/.test(m)) {
+                try { localStorage.removeItem(LLAVE_TOKEN); } catch (e) {}
+                $('pub-llave').hidden = false; $('pub-olvidar').hidden = true;
+                boton.textContent = 'Guardar llave y publicar';
+                estado('GitHub no aceptó la llave (puede estar vencida o sin permiso «Contents: Read and write» en panel-fichas). Pegue una nueva.', 'error');
+            } else if (/ 409| 422/.test(m)) {
+                estado('El archivo cambió mientras publicaba. Pulse Publicar otra vez.', 'error');
+            } else {
+                estado('No se pudo publicar (' + (m || 'sin conexión') + '). Sus cambios siguen guardados en este navegador; intente de nuevo.', 'error');
+            }
+        });
+    }
+    $('btn-guardar').addEventListener('click', abrirPublicar);
+    $('btn-publicar').addEventListener('click', publicar);
+    $('pub-token').addEventListener('keydown', function (e) { if (e.key === 'Enter') publicar(); });
+    $('btn-olvidar').addEventListener('click', function () {
+        try { localStorage.removeItem(LLAVE_TOKEN); } catch (e) {}
+        abrirPublicar();
+        estado('Llave quitada de este navegador.', '');
+    });
     $('btn-cerrar-modal').addEventListener('click', function () { $('org-modal').hidden = true; });
     $('btn-copiar').addEventListener('click', function () {
         var txt = registroNuevo();

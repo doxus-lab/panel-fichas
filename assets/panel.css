@@ -105,3 +105,18 @@
 .org-nota { font-size: 0.84rem; color: var(--text-slate); }
 .org-modal-acc { display: flex; justify-content: flex-end; margin-top: 1rem; }
 @media (max-width: 640px) { .org-barra-acc .org-btn { flex: 1 1 auto; text-align: center; } }
+
+/* ---------- Publicar ---------- */
+.pub-estado { font-size: 0.9rem; font-weight: 700; margin: 0.5rem 0; }
+.pub-estado:empty { display: none; }
+.pub-estado.ok { color: #15803d; }
+.pub-estado.error { color: #b91c1c; }
+.pub-estado.trabajando { color: var(--text-slate); }
+.pub-pasos { counter-reset: paso; }
+.org-modal-card ol.pub-pasos { list-style: decimal; padding-left: 1.2rem; gap: 0.45rem; font-size: 0.88rem; }
+.org-modal-card a { color: var(--doxus-blue); font-weight: 800; }
+.pub-manual { margin-top: 1.25rem; border-top: 1px solid var(--border-color); padding-top: 0.9rem; font-size: 0.86rem; }
+.pub-manual summary { cursor: pointer; font-weight: 800; color: var(--text-slate); }
+.pub-manual ol { margin: 0.75rem 0 0; }
+.org-modal-acc { gap: 0.5rem; }
+.org-btn-pri:disabled { background: var(--doxus-yellow); color: var(--doxus-blue); opacity: 0.5; }

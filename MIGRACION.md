@@ -38,10 +38,12 @@ Todos los sitios están publicados con GitHub Pages desde `main` / raíz.
 
 ## Organizar fichas por cliente (sin tocar código)
 
-En el panel, botón **Organizar fichas**: arrastre una ficha a otro cliente (o use «Mover a…» en celular), renombre clientes o cree uno nuevo. Los cambios se ven al instante en ese navegador y se guardan como borrador. Para publicarlos: **Guardar cambios → Copiar configuración → Abrir registro.json en GitHub → pegar → Commit changes**.
+En el panel, botón **Organizar fichas**: arrastre una ficha a otro cliente (o use «Mover a…» en celular), renombre clientes o cree uno nuevo. Los cambios se ven al instante en ese navegador (borrador). **Guardar cambios → Publicar** los escribe directo en `registro.json` de GitHub.
 
-La organización vive en `registro.json` → `agrupacion`:
-- `asignaciones`: enlace de la ficha → nombre del cliente donde se muestra.
-- `grupos`: clientes creados a mano.
+- La primera vez en cada navegador se pega una llave de GitHub (token *fine-grained*, solo `doxus-lab/panel-fichas`, permiso *Contents: Read and write*). Se guarda en `localStorage` de ese navegador y se puede quitar desde la misma ventana.
+- Si no hay llave, la ventana ofrece publicar a mano (copiar y pegar en GitHub, o descargar el archivo).
+- La organización vive en `registro.json` → `agrupacion`: `asignaciones` (enlace de la ficha → cliente) y `grupos` (clientes creados a mano). Solo cambia cómo se agrupan en el panel; no mueve archivos ni cambia portales ni claves.
+- Al publicar, el panel lee la versión más reciente de `registro.json` y solo reemplaza `agrupacion`, para no borrar otros cambios.
 
-Solo cambia cómo se agrupan en el panel; no mueve archivos ni cambia portales ni claves. En Hostinger, el botón «Guardar» podrá escribir `registro.json` directo en el servidor (un PHP pequeño, solo para usuarios autorizados) y desaparecen los pasos de copiar y pegar.
+### Al migrar a Hostinger
+En `assets/panel.js` cambiar `GUARDADO` a `{ tipo: 'servidor', url: 'api/guardar.php' }`. El panel enviará `{"agrupacion": …}` por POST; el PHP debe revisar que la sesión sea de un usuario autorizado de DOXUS, validar el JSON y escribir solo ese apartado en `registro.json`. Ya no se necesita llave de GitHub; revocar los tokens en GitHub → Settings → Personal access tokens.

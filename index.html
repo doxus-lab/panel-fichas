@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/doxus.css?v=20261216b">
-    <link rel="stylesheet" href="assets/panel.css?v=20261216c">
+    <link rel="stylesheet" href="assets/panel.css?v=20261216d">
 </head>
 <body>
 
@@ -173,14 +173,39 @@
     <div class="org-modal" id="org-modal" hidden role="dialog" aria-modal="true" aria-labelledby="org-modal-t">
         <div class="org-modal-card">
             <h3 id="org-modal-t">Publicar la nueva organización</h3>
-            <p>Sus cambios ya se ven en este navegador. Para que queden publicados para siempre (y en cualquier computadora), actualice el archivo <code>registro.json</code> en GitHub:</p>
-            <ol>
-                <li><button type="button" class="org-btn org-btn-pri" id="btn-copiar">1. Copiar configuración</button> <span id="copiado" class="org-ok"></span></li>
-                <li><a class="org-btn org-btn-sec" id="lnk-github" href="https://github.com/doxus-lab/panel-fichas/edit/main/registro.json" target="_blank" rel="noopener">2. Abrir registro.json en GitHub</a></li>
-                <li>3. En GitHub, seleccione todo el texto (Ctrl/Cmd + A), pegue (Ctrl/Cmd + V) y pulse <b>Commit changes</b>.</li>
-            </ol>
-            <p class="org-nota">En 1 o 2 minutos el panel se actualiza solo. ¿Prefiere guardarlo como archivo? <button type="button" class="org-link" id="btn-descargar">Descargar registro.json</button></p>
-            <div class="org-modal-acc"><button type="button" class="org-btn org-btn-sec" id="btn-cerrar-modal">Cerrar</button></div>
+
+            <!-- Publicando / resultado -->
+            <div id="pub-estado" class="pub-estado" aria-live="polite"></div>
+
+            <!-- Primera vez: pegar la llave de GitHub -->
+            <div id="pub-llave" hidden>
+                <p>Solo la primera vez en esta computadora, el panel necesita una <b>llave de GitHub</b> (token) que le permita guardar únicamente en este panel.</p>
+                <ol class="pub-pasos">
+                    <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → crear token</a> (con su sesión iniciada).</li>
+                    <li><b>Token name:</b> «Panel de fichas». <b>Expiration:</b> la que prefiera (por ejemplo 1 año).</li>
+                    <li><b>Repository access:</b> «Only select repositories» y elija <b>doxus-lab/panel-fichas</b>.</li>
+                    <li><b>Permissions → Repository permissions → Contents:</b> «Read and write».</li>
+                    <li>Pulse <b>Generate token</b>, copie la llave (empieza con <code>github_pat_</code>) y péguela aquí:</li>
+                </ol>
+                <input type="password" id="pub-token" class="org-nombre" placeholder="github_pat_…" autocomplete="off" aria-label="Llave de GitHub">
+                <p class="org-nota">La llave se queda guardada solo en este navegador. Solo sirve para este panel.</p>
+            </div>
+
+            <div class="org-modal-acc">
+                <button type="button" class="org-btn org-btn-sec" id="btn-cerrar-modal">Cerrar</button>
+                <button type="button" class="org-btn org-btn-pri" id="btn-publicar">Publicar</button>
+            </div>
+
+            <!-- Alternativa manual -->
+            <details class="pub-manual">
+                <summary>¿No puede usar la llave? Publicar a mano</summary>
+                <ol>
+                    <li><button type="button" class="org-btn org-btn-sec" id="btn-copiar">Copiar configuración</button> <span id="copiado" class="org-ok"></span></li>
+                    <li><a class="org-link" href="https://github.com/doxus-lab/panel-fichas/edit/main/registro.json" target="_blank" rel="noopener">Abrir registro.json en GitHub</a>, seleccionar todo, pegar y pulsar <b>Commit changes</b>.</li>
+                    <li>O bien <button type="button" class="org-link" id="btn-descargar">descargar registro.json</button>.</li>
+                </ol>
+            </details>
+            <p class="org-nota pub-olvidar" id="pub-olvidar" hidden><button type="button" class="org-link" id="btn-olvidar">Quitar la llave de este navegador</button></p>
         </div>
     </div>
 
@@ -201,6 +226,6 @@
         </div>
     </footer>
 
-    <script src="assets/panel.js?v=20261216b"></script>
+    <script src="assets/panel.js?v=20261216c"></script>
 </body>
 </html>
