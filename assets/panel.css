@@ -1,0 +1,60 @@
+/* =========================================================
+   DOXUS · Panel general de fichas (complementa doxus.css)
+   ========================================================= */
+.nav-fid-img { height: 26px; width: auto; display: block; }
+.nav-fid-word { height: 13px; width: auto; display: block; }
+
+/* Resumen */
+.pg-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; }
+.pg-kpi { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 1rem; padding: 1rem 1.1rem; }
+.pg-kpi-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.65); }
+.pg-kpi-value { font-size: 2rem; font-weight: 900; color: var(--doxus-yellow); line-height: 1.1; margin-top: 0.2rem; }
+.pg-kpi-sub { font-size: 0.78rem; color: rgba(255,255,255,0.6); margin-top: 0.15rem; }
+
+/* Selector de marca */
+.pg-marcas { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; background: #eef0f3; border-radius: 999px; padding: 0.3rem; margin-bottom: 1.25rem; }
+.pg-marcas button { border: none; background: transparent; font: inherit; font-size: 0.82rem; font-weight: 800; color: var(--text-slate); padding: 0.5rem 1rem; border-radius: 999px; cursor: pointer; }
+.pg-marcas button[aria-pressed="true"] { background: var(--doxus-blue); color: var(--doxus-yellow); }
+.pg-marcas button i { font-style: normal; opacity: 0.7; margin-left: 0.3rem; }
+
+/* Chips de marca */
+.chip { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.66rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; border-radius: 999px; padding: 0.22rem 0.6rem; white-space: nowrap; }
+.chip-doxus { background: var(--doxus-blue); color: var(--doxus-yellow); }
+.chip-fidback { background: var(--doxus-yellow); color: var(--doxus-blue); }
+.chip-fidback img { height: 11px; width: auto; }
+.chip-suelta { background: #eef0f3; color: var(--text-slate); }
+
+/* Clientes */
+.pg-clientes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.pg-cli { border: 1px solid var(--border-color); border-radius: var(--radius-sub); padding: 1.15rem 1.2rem; display: flex; flex-direction: column; gap: 0.55rem; background: #fff; transition: var(--transition); }
+.pg-cli:hover { box-shadow: 0 8px 26px rgba(38,42,54,0.08); transform: translateY(-1px); }
+.pg-cli-top { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pg-cli-nombre { font-weight: 900; font-size: 1.08rem; color: var(--doxus-blue); line-height: 1.25; }
+.pg-cli-meta { font-size: 0.82rem; color: var(--text-slate); font-weight: 600; }
+.pg-cli-fichas { list-style: none; margin: 0.1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.pg-cli-fichas li { position: relative; padding-left: 1rem; font-size: 0.86rem; line-height: 1.3; }
+.pg-cli-fichas li::before { content: ""; position: absolute; left: 0; top: 0.2rem; width: 7px; height: 11px; background: url("doxus-flecha-vineta.png") no-repeat center / contain; }
+.pg-cli-fichas a { color: var(--text-charcoal); text-decoration: none; }
+.pg-cli-fichas a:hover { color: var(--doxus-blue); text-decoration: underline; text-decoration-color: var(--doxus-yellow); }
+.pg-cli-acciones { margin-top: auto; padding-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.pg-cli-acciones a { font-size: 0.84rem; font-weight: 800; color: var(--doxus-blue); text-decoration: none; border-bottom: 2px solid var(--doxus-yellow); }
+.pg-cli-acciones a.sec { border-bottom-color: #d7dbe2; color: var(--text-slate); }
+.pg-aviso { font-size: 0.82rem; color: var(--text-slate); margin-top: 1rem; }
+.pg-error { font-size: 0.82rem; color: #b45309; font-weight: 700; }
+
+/* Otros sitios */
+.pg-otros { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.75rem; }
+.pg-otro { display: block; border: 1px solid var(--border-color); border-radius: 0.85rem; padding: 0.85rem 1rem; text-decoration: none; transition: var(--transition); }
+.pg-otro:hover { border-color: var(--doxus-yellow); }
+.pg-otro b { display: block; color: var(--doxus-blue); font-size: 0.92rem; }
+.pg-otro span { font-size: 0.8rem; color: var(--text-slate); }
+
+.card-gap { margin-top: 1.75rem; }
+
+@media (max-width: 1100px) { .pg-clientes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 768px) { .pg-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .pg-clientes { grid-template-columns: 1fr; }
+  .nav-fid-word, .nav-client-panel { display: none; }
+  .pg-kpi-value { font-size: 1.6rem; }
+}
