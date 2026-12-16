@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/doxus.css?v=20261216a">
-    <link rel="stylesheet" href="assets/panel.css?v=20261216a">
+    <link rel="stylesheet" href="assets/doxus.css?v=20261216b">
+    <link rel="stylesheet" href="assets/panel.css?v=20261216b">
 </head>
 <body>
 
@@ -73,6 +73,24 @@
                 <div class="card-title-group">
                     <div class="title-accent-bar"></div>
                     <h2 class="card-title">Clientes</h2>
+                </div>
+                <div class="org-botones">
+                    <button type="button" class="org-btn" id="btn-organizar">Organizar fichas</button>
+                </div>
+            </div>
+
+            <!-- Barra del modo Organizar -->
+            <div class="org-barra" id="org-barra" hidden>
+                <div class="org-barra-txt">
+                    <strong>Modo Organizar.</strong>
+                    Arrastre una ficha a otro cliente o use «Mover a…». Puede renombrar un cliente o crear uno nuevo.
+                    <span class="org-pendiente" id="org-pendiente"></span>
+                </div>
+                <div class="org-barra-acc">
+                    <button type="button" class="org-btn org-btn-sec" id="btn-nuevo-grupo">+ Nuevo cliente</button>
+                    <button type="button" class="org-btn org-btn-sec" id="btn-descartar">Descartar cambios</button>
+                    <button type="button" class="org-btn org-btn-pri" id="btn-guardar">Guardar cambios</button>
+                    <button type="button" class="org-btn org-btn-sec" id="btn-salir">Salir</button>
                 </div>
             </div>
             <div class="pg-marcas" role="group" aria-label="Marca">
@@ -151,6 +169,21 @@
         </section>
     </main>
 
+    <!-- VENTANA PARA PUBLICAR LOS CAMBIOS -->
+    <div class="org-modal" id="org-modal" hidden role="dialog" aria-modal="true" aria-labelledby="org-modal-t">
+        <div class="org-modal-card">
+            <h3 id="org-modal-t">Publicar la nueva organización</h3>
+            <p>Sus cambios ya se ven en este navegador. Para que queden publicados para siempre (y en cualquier computadora), actualice el archivo <code>registro.json</code> en GitHub:</p>
+            <ol>
+                <li><button type="button" class="org-btn org-btn-pri" id="btn-copiar">1. Copiar configuración</button> <span id="copiado" class="org-ok"></span></li>
+                <li><a class="org-btn org-btn-sec" id="lnk-github" href="https://github.com/doxus-lab/panel-fichas/edit/main/registro.json" target="_blank" rel="noopener">2. Abrir registro.json en GitHub</a></li>
+                <li>3. En GitHub, seleccione todo el texto (Ctrl/Cmd + A), pegue (Ctrl/Cmd + V) y pulse <b>Commit changes</b>.</li>
+            </ol>
+            <p class="org-nota">En 1 o 2 minutos el panel se actualiza solo. ¿Prefiere guardarlo como archivo? <button type="button" class="org-link" id="btn-descargar">Descargar registro.json</button></p>
+            <div class="org-modal-acc"><button type="button" class="org-btn org-btn-sec" id="btn-cerrar-modal">Cerrar</button></div>
+        </div>
+    </div>
+
     <!-- PIE DE PÁGINA -->
     <footer class="site-footer">
         <div class="footer-container">
@@ -168,233 +201,6 @@
         </div>
     </footer>
 
-    <script>
-    /* Panel general: lee registro.json, el fichas.json de cada portal DOXUS
-       y el clientes.json de cada panel FIDBACK (y de ahí, el fichas.json de cada portal B2B). */
-    (function () {
-        var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-        var GRUPOS = ['marca', 'cliente', 'tema', 'estatus', 'formato'];
-        var $ = function (id) { return document.getElementById(id); };
-        var clientes = [], fichas = [], marcaTop = '';
-        var sel = {}; GRUPOS.forEach(function (g) { sel[g] = []; });
-        var lista = $('idx-lista'), cuenta = $('idx-count'), vacio = $('idx-empty'), q = $('idx-q'),
-            orden = $('idx-orden'), layout = $('idx-layout'), panel = $('filtros-panel'), overlay = $('filtros-overlay');
-
-        function fechaCorta(iso) {
-            var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-            return m ? parseInt(m[3], 10) + ' ' + MESES[parseInt(m[2], 10) - 1] + ' ' + m[1] : (iso || '');
-        }
-        function norm(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
-        function claseEstatus(e) {
-            var n = norm(e);
-            if (n.indexOf('negociacion') !== -1 || n.indexOf('borrador') !== -1 || n.indexOf('pendiente') !== -1) return 'st-neg';
-            if (n.indexOf('revision') !== -1 || n.indexOf('evaluacion') !== -1) return 'st-rev';
-            return 'st-ok';
-        }
-        function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
-        function barra(u) { return (u || '').replace(/\/?$/, '/'); }
-        function leer(url) {
-            return fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now(), { cache: 'no-store' })
-                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
-        }
-        function chip(fi) {
-            if (fi.marca === 'FIDBACK') {
-                var c = el('span', 'chip chip-fidback');
-                c.textContent = 'FIDBACK · ' + (fi.despacho || '');
-                return c;
-            }
-            return el('span', 'chip chip-doxus', 'DOXUS');
-        }
-        function dentroDe30(iso) {
-            var d = Date.parse(iso || ''); if (isNaN(d)) return false;
-            return (Date.now() - d) / 86400000 <= 30;
-        }
-
-        /* ---------- Clientes ---------- */
-        function pintarClientes() {
-            var box = $('pg-clientes'); box.innerHTML = '';
-            var vis = clientes.filter(function (c) { return !marcaTop || c.marca === marcaTop; });
-            vis.sort(function (a, b) { return (b.ultima || '').localeCompare(a.ultima || ''); });
-            vis.forEach(function (c) {
-                var card = el('article', 'pg-cli');
-                var top = el('div', 'pg-cli-top');
-                top.appendChild(chip(c));
-                if (c.formato === 'Ficha suelta') top.appendChild(el('span', 'chip chip-suelta', 'Ficha suelta'));
-                card.appendChild(top);
-                card.appendChild(el('div', 'pg-cli-nombre', c.cliente));
-                var n = c.fichas.length;
-                card.appendChild(el('div', 'pg-cli-meta', c.error ? '' : (n + (n === 1 ? ' ficha' : ' fichas') + (c.ultima ? ' · última: ' + fechaCorta(c.ultima) : ''))));
-                if (c.error) card.appendChild(el('div', 'pg-error', 'No se pudo leer la lista de fichas de este portal.'));
-                if (c.formato === 'Portal' && n) {
-                    var ul = el('ul', 'pg-cli-fichas');
-                    c.fichas.slice().sort(function (a, b) { return (b.fecha || '').localeCompare(a.fecha || ''); }).slice(0, 5).forEach(function (fi) {
-                        var li = el('li'); var a = el('a', null, fi.titulo); a.href = fi.url; li.appendChild(a); ul.appendChild(li);
-                    });
-                    card.appendChild(ul);
-                }
-                var acc = el('div', 'pg-cli-acciones');
-                var go = el('a', null, c.formato === 'Portal' ? 'Abrir portal →' : 'Ver ficha →'); go.href = c.url; acc.appendChild(go);
-                if (c.panel) { var p = el('a', 'sec', 'Panel ' + c.despacho + ' →'); p.href = c.panel; acc.appendChild(p); }
-                card.appendChild(acc);
-                box.appendChild(card);
-            });
-            var cuentaM = function (m) { return clientes.filter(function (c) { return !m || c.marca === m; }).length; };
-            $('n-todas').textContent = cuentaM(''); $('n-doxus').textContent = cuentaM('DOXUS'); $('n-fidback').textContent = cuentaM('FIDBACK');
-        }
-
-        /* ---------- Buscador ---------- */
-        function item(fi) {
-            var c = el('article', 'idx-item');
-            var izq = el('div');
-            var tag = el('div', 'idx-tag');
-            tag.appendChild(chip(fi));
-            tag.appendChild(document.createTextNode(' ' + [fi.cliente, fi.tema, fi.lugar].filter(Boolean).join(' · ')));
-            izq.appendChild(tag);
-            izq.appendChild(el('h3', 'idx-title', fi.titulo));
-            if (fi.descripcion) izq.appendChild(el('p', 'idx-desc', fi.descripcion));
-            var meta = el('div', 'idx-meta');
-            var f = el('span'); f.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5a6275" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'; f.appendChild(document.createTextNode(fechaCorta(fi.fecha)));
-            meta.appendChild(f);
-            if (fi.estatus) meta.appendChild(el('span', 'status-pill ' + claseEstatus(fi.estatus), fi.estatus));
-            if (fi.formato === 'Ficha suelta') meta.appendChild(el('span', 'chip chip-suelta', 'Ficha suelta'));
-            izq.appendChild(meta);
-            c.appendChild(izq);
-            var a = el('a', 'idx-go', 'Ver ficha →'); a.href = fi.url; c.appendChild(a);
-            return c;
-        }
-        function opciones(grupo) {
-            var cont = {};
-            fichas.forEach(function (fi) { var v = fi[grupo]; if (v) cont[v] = (cont[v] || 0) + 1; });
-            var box = $('f-' + grupo); box.innerHTML = '';
-            Object.keys(cont).sort(function (a, b) { return a.localeCompare(b, 'es'); }).forEach(function (v) {
-                var lab = el('label', 'filtro-op'); var s = el('span');
-                var inp = el('input'); inp.type = 'checkbox'; inp.value = v; inp.checked = sel[grupo].indexOf(v) !== -1;
-                inp.addEventListener('change', function () {
-                    if (inp.checked) sel[grupo].push(v); else sel[grupo] = sel[grupo].filter(function (x) { return x !== v; });
-                    pintar();
-                });
-                s.appendChild(inp); s.appendChild(document.createTextNode(v));
-                lab.appendChild(s); lab.appendChild(el('i', null, String(cont[v])));
-                box.appendChild(lab);
-            });
-        }
-        function nFiltros() { return GRUPOS.reduce(function (s, g) { return s + sel[g].length; }, 0); }
-        function pintar() {
-            var t = norm(q.value.trim());
-            var res = fichas.filter(function (fi) {
-                if (marcaTop && fi.marca !== marcaTop) return false;
-                for (var i = 0; i < GRUPOS.length; i++) { var g = GRUPOS[i]; if (sel[g].length && sel[g].indexOf(fi[g]) === -1) return false; }
-                if (!t) return true;
-                return norm([fi.cliente, fi.despacho, fi.marca, fi.titulo, fi.descripcion, fi.tema, fi.lugar, fi.estatus, fi.etiqueta, (fi.palabras || []).join(' ')].join(' ')).indexOf(t) !== -1;
-            });
-            var o = orden.value;
-            res.sort(function (a, b) {
-                if (o === 'titulo') return a.titulo.localeCompare(b.titulo, 'es');
-                if (o === 'cliente') return a.cliente.localeCompare(b.cliente, 'es') || (b.fecha || '').localeCompare(a.fecha || '');
-                if (o === 'antigua') return (a.fecha || '').localeCompare(b.fecha || '');
-                return (b.fecha || '').localeCompare(a.fecha || '');
-            });
-            lista.innerHTML = '';
-            res.forEach(function (fi) { lista.appendChild(item(fi)); });
-            var total = fichas.filter(function (fi) { return !marcaTop || fi.marca === marcaTop; }).length;
-            var n = nFiltros();
-            cuenta.textContent = res.length + ' de ' + total + (total === 1 ? ' ficha' : ' fichas') + (n ? ' · ' + n + (n === 1 ? ' filtro activo' : ' filtros activos') : '');
-            vacio.style.display = res.length ? 'none' : 'block';
-            $('n-filtros').textContent = n ? String(n) : ''; $('n-filtros-movil').textContent = n ? String(n) : '';
-        }
-        function limpiarFiltros() { GRUPOS.forEach(function (g) { sel[g] = []; }); GRUPOS.forEach(opciones); pintar(); }
-
-        /* Selector de marca (afecta clientes y buscador) */
-        Array.prototype.forEach.call(document.querySelectorAll('.pg-marcas button'), function (b) {
-            b.addEventListener('click', function () {
-                marcaTop = b.getAttribute('data-marca');
-                Array.prototype.forEach.call(document.querySelectorAll('.pg-marcas button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-                pintarClientes(); pintar();
-            });
-        });
-
-        /* Panel de filtros: contraer (computadora) y abrir (celular) */
-        var CLAVE_PANEL = 'doxus_panel_filtros_contraidos';
-        function esMovil() { return window.matchMedia('(max-width: 900px)').matches; }
-        function contraer(si) { layout.classList.toggle('filtros-contraidos', si); try { localStorage.setItem(CLAVE_PANEL, si ? '1' : '0'); } catch (e) {} }
-        function abrirMovil(si) { panel.classList.toggle('abierto', si); overlay.classList.toggle('abierto', si); }
-        try { if (localStorage.getItem(CLAVE_PANEL) === '1') layout.classList.add('filtros-contraidos'); } catch (e) {}
-        $('btn-contraer').addEventListener('click', function () { if (esMovil()) abrirMovil(false); else contraer(true); });
-        $('filtros-tab').addEventListener('click', function () { contraer(false); });
-        $('btn-filtros-movil').addEventListener('click', function () { abrirMovil(true); });
-        overlay.addEventListener('click', function () { abrirMovil(false); });
-        $('btn-limpiar').addEventListener('click', limpiarFiltros);
-        $('idx-reset').addEventListener('click', function () { q.value = ''; limpiarFiltros(); });
-        q.addEventListener('input', pintar);
-        orden.addEventListener('change', pintar);
-
-        /* ---------- Carga de datos ---------- */
-        function normalizar(fi) {
-            if ((!fi.tema || !fi.lugar) && fi.etiqueta) {
-                var p = fi.etiqueta.split('·');
-                fi.tema = fi.tema || (p[0] || '').trim();
-                fi.lugar = fi.lugar || (p[1] || '').trim();
-            }
-            return fi;
-        }
-        function cargarPortal(base) {
-            var c = base; c.url = barra(c.url); c.fichas = []; c.formato = 'Portal';
-            return leer(c.url + 'fichas.json').then(function (data) {
-                c.fichas = ((data && data.fichas) || []).map(function (fi) {
-                    fi = normalizar(fi);
-                    fi.cliente = c.cliente; fi.marca = c.marca; fi.despacho = c.despacho; fi.formato = 'Portal';
-                    fi.url = c.url + '?f=' + encodeURIComponent(fi.carpeta);
-                    return fi;
-                });
-            }).catch(function () { c.error = true; }).then(function () { return c; });
-        }
-        function cargarDespacho(d) {
-            var panelUrl = barra(d.panel);
-            return leer(panelUrl + 'clientes.json').then(function (data) {
-                return Promise.all(((data && data.clientes) || []).map(function (cl) {
-                    return cargarPortal({ cliente: cl.nombre, url: cl.portal, marca: 'FIDBACK', despacho: d.siglas, despachoNombre: d.nombre, panel: panelUrl });
-                }));
-            }).catch(function () {
-                return [{ cliente: 'Panel ' + d.siglas, url: panelUrl, marca: 'FIDBACK', despacho: d.siglas, panel: panelUrl, fichas: [], formato: 'Portal', error: true }];
-            });
-        }
-
-        leer('registro.json').then(function (reg) {
-            var otros = $('pg-otros');
-            (reg.otros_sitios || []).forEach(function (o) {
-                var a = el('a', 'pg-otro'); a.href = o.url;
-                a.appendChild(el('b', null, o.nombre)); a.appendChild(el('span', null, o.descripcion || ''));
-                otros.appendChild(a);
-            });
-            var sueltas = (reg.fichas_sueltas || []).map(function (fi) {
-                fi = normalizar(fi); fi.formato = 'Ficha suelta'; fi.marca = fi.marca || 'DOXUS';
-                return { cliente: fi.cliente, url: fi.url, marca: fi.marca, despacho: fi.despacho, formato: 'Ficha suelta', fichas: [fi] };
-            });
-            var tareas = (reg.portales_doxus || []).map(function (p) { return cargarPortal({ cliente: p.cliente, url: p.url, marca: 'DOXUS' }); })
-                .concat((reg.despachos_fidback || []).map(cargarDespacho));
-            return Promise.all(tareas).then(function (res) {
-                var portales = [].concat.apply([], res);
-                clientes = portales.concat(sueltas);
-                clientes.forEach(function (c) {
-                    c.ultima = c.fichas.reduce(function (m, fi) { return (fi.fecha || '') > m ? fi.fecha : m; }, '');
-                });
-                fichas = [].concat.apply([], clientes.map(function (c) { return c.fichas; }));
-                var nDox = clientes.filter(function (c) { return c.marca === 'DOXUS'; }).length;
-                var nFid = clientes.length - nDox;
-                $('kpi-clientes').textContent = clientes.length;
-                $('kpi-clientes-sub').textContent = nDox + ' DOXUS · ' + nFid + ' FIDBACK';
-                $('kpi-fichas').textContent = fichas.length;
-                var enPortal = fichas.filter(function (fi) { return fi.formato === 'Portal'; }).length;
-                $('kpi-fichas-sub').textContent = enPortal + ' en portal · ' + (fichas.length - enPortal) + ' sueltas';
-                $('kpi-portales').textContent = portales.length;
-                $('kpi-portales-sub').textContent = (reg.despachos_fidback || []).length + ' panel de despacho FIDBACK';
-                $('kpi-recientes').textContent = fichas.filter(function (fi) { return dentroDe30(fi.fecha); }).length;
-                pintarClientes();
-                GRUPOS.forEach(opciones);
-                pintar();
-            });
-        }).catch(function () { cuenta.textContent = 'No se pudo cargar el registro. Recargue la página.'; });
-    })();
-    </script>
+    <script src="assets/panel.js?v=20261216b"></script>
 </body>
 </html>

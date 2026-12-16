@@ -35,3 +35,13 @@ Todos los sitios están publicados con GitHub Pages desde `main` / raíz.
 4. **Acceso real en el servidor**: quitar la línea de `acceso.js` de cada página y proteger las carpetas con inicio de sesión (PHP o el gestor de Hostinger + lista de correos autorizados por cliente; el panel general solo para DOXUS). Las claves actuales son públicas en GitHub y no son seguridad real.
 5. **Fuentes**: hoy se cargan de Google Fonts (funciona en cualquier hosting); si se quiere independencia total, descargar Inter a `assets/`.
 6. **Después de migrar**: dejar en cada repo de GitHub una página que redirija al nuevo enlace y hacer los repos privados (borrar no saca nada del historial).
+
+## Organizar fichas por cliente (sin tocar código)
+
+En el panel, botón **Organizar fichas**: arrastre una ficha a otro cliente (o use «Mover a…» en celular), renombre clientes o cree uno nuevo. Los cambios se ven al instante en ese navegador y se guardan como borrador. Para publicarlos: **Guardar cambios → Copiar configuración → Abrir registro.json en GitHub → pegar → Commit changes**.
+
+La organización vive en `registro.json` → `agrupacion`:
+- `asignaciones`: enlace de la ficha → nombre del cliente donde se muestra.
+- `grupos`: clientes creados a mano.
+
+Solo cambia cómo se agrupan en el panel; no mueve archivos ni cambia portales ni claves. En Hostinger, el botón «Guardar» podrá escribir `registro.json` directo en el servidor (un PHP pequeño, solo para usuarios autorizados) y desaparecen los pasos de copiar y pegar.

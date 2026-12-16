@@ -2,25 +2,197 @@
   "actualizado": "2026-12-16",
   "nota": "Fuente única del panel. Los portales y paneles se leen en vivo (fichas.json / clientes.json); las fichas sueltas se listan aquí.",
   "portales_doxus": [
-    { "cliente": "Xarea", "url": "https://doxus-lab.github.io/OPEL-Xarea/", "repo": "doxus-lab/OPEL-Xarea" }
+    {
+      "cliente": "Xarea",
+      "url": "https://doxus-lab.github.io/OPEL-Xarea/",
+      "repo": "doxus-lab/OPEL-Xarea"
+    }
   ],
   "despachos_fidback": [
-    { "siglas": "RPAT", "nombre": "Ramírez Palos & Aréchiga Temores", "panel": "https://fidback-lab.github.io/rpat/", "repo": "fidback-lab/rpat", "org_portales": "rpat-fichas" }
+    {
+      "siglas": "RPAT",
+      "nombre": "Ramírez Palos & Aréchiga Temores",
+      "panel": "https://fidback-lab.github.io/rpat/",
+      "repo": "fidback-lab/rpat",
+      "org_portales": "rpat-fichas"
+    }
   ],
   "fichas_sueltas": [
-    { "cliente": "Studio M", "marca": "DOXUS", "tema": "Arrendamiento", "lugar": "Zapopan", "titulo": "Contrato de arrendamiento · Estudio Fitness (José Palomar)", "descripcion": "Revisión del convenio de arrendamiento con mediación, desde la posición de la arrendataria, con ajustes propuestos antes de firmar.", "fecha": "2026-12-03", "estatus": "Pendiente de firma", "url": "https://doxus-lab.github.io/999_STUDIOM/", "repo": "doxus-lab/999_STUDIOM", "palabras": ["arrendamiento", "mediación", "Morada Uno", "Atemajac", "local comercial"] },
-    { "cliente": "RSP · Tizapán", "marca": "DOXUS", "tema": "Fideicomiso", "lugar": "Tizapán El Alto", "titulo": "Tizapán A+B: comparativa de propuestas fiduciarias", "descripcion": "Cuatro cotizaciones (BIM, Banregio, Actinver e Invex) para el fideicomiso del desarrollo A+B: 7 hectáreas y 78 unidades.", "fecha": "2026-12-04", "estatus": "En evaluación", "url": "https://doxus-lab.github.io/RSP-Fid_Tizapan/", "repo": "doxus-lab/RSP-Fid_Tizapan", "palabras": ["BIM", "Banregio", "Actinver", "Invex", "cotización", "honorarios fiduciarios", "radial"] },
-    { "cliente": "Condominio Shelmalta", "marca": "DOXUS", "tema": "Régimen de condominio", "lugar": "Zapopan", "titulo": "Régimen de condominio Torre Shelmalta: dictamen técnico legal", "descripcion": "Estructura condominal compuesta y simple, atribuciones del desarrollador, órganos de representación y recomendaciones operativas.", "fecha": "2026-09-22", "estatus": "Dictamen emitido", "url": "https://doxus-lab.github.io/SHELMALTA_dictamen/", "repo": "doxus-lab/SHELMALTA_dictamen", "palabras": ["condominio", "colonos", "asamblea", "El Colli", "escritura 68,409", "reglamento"] },
-    { "cliente": "BALI · Crowne Plaza Minerva", "marca": "DOXUS", "tema": "Contrato hotelero", "lugar": "Guadalajara", "titulo": "Contrato de administración y servicios técnicos Crowne Plaza Guadalajara Minerva", "descripcion": "Estructura jurídica para el desarrollo y la operación del hotel, contraprestaciones y recomendación de firma.", "fecha": "2026-06-30", "estatus": "Recomendación emitida", "url": "https://doxus-lab.github.io/Resumen_IHG_BALI/", "repo": "doxus-lab/Resumen_IHG_BALI", "palabras": ["IHG", "Crowne Plaza", "hotel", "administración hotelera", "servicios técnicos", "DocuSign"] },
-    { "cliente": "Zenda Sur · JGALLO_BALI", "marca": "DOXUS", "tema": "Promesa de aportación", "lugar": "Jalisco", "titulo": "Proyecto JGALLO_BALI: promesa de aportación a fideicomiso", "descripcion": "Riesgos y conciliación de hitos financieros del contrato firmado el 4 de abril de 2025.", "fecha": "2026-05-28", "estatus": "Informe emitido", "url": "https://doxus-lab.github.io/Jgallo_ZendaSur/", "repo": "doxus-lab/Jgallo_ZendaSur", "palabras": ["promesa", "aportación", "fideicomiso", "título de propiedad", "incumplimiento", "hitos"] },
-    { "cliente": "Borboleta · MPC&VHCR", "marca": "DOXUS", "tema": "Promesa de compraventa", "lugar": "Jalisco", "titulo": "Unidad 42 Borboleta: dictamen de la promesa de compraventa", "descripcion": "Estatus operativo, financiero y de plazos de la unidad 42 frente a la desarrolladora El Capulín.", "fecha": "2026-05-06", "estatus": "Dictamen emitido", "url": "https://doxus-lab.github.io/borboleta_mcp_vhcr/", "repo": "doxus-lab/borboleta_mcp_vhcr", "palabras": ["El Capulín", "Construvida", "prórroga", "compraventa", "CPCV", "unidad 42"] },
-    { "cliente": "4CGI · Zoho Zen", "marca": "DOXUS", "tema": "Tablero de ventas", "lugar": "Jalisco", "titulo": "Zoho Zen: tablero ejecutivo de unidades y cobranza", "descripcion": "Tablero de unidades por torre, estatus de venta, pagos y saldos de la desarrolladora.", "fecha": "2026-05-07", "estatus": "Tablero activo", "url": "https://doxus-lab.github.io/ZhZen_Gral/", "repo": "doxus-lab/ZhZen_Gral", "palabras": ["4CGI", "torres", "ventas", "cobranza", "saldos", "inventario"] }
+    {
+      "cliente": "Studio M",
+      "marca": "DOXUS",
+      "tema": "Arrendamiento",
+      "lugar": "Zapopan",
+      "titulo": "Contrato de arrendamiento · Estudio Fitness (José Palomar)",
+      "descripcion": "Revisión del convenio de arrendamiento con mediación, desde la posición de la arrendataria, con ajustes propuestos antes de firmar.",
+      "fecha": "2026-12-03",
+      "estatus": "Pendiente de firma",
+      "url": "https://doxus-lab.github.io/999_STUDIOM/",
+      "repo": "doxus-lab/999_STUDIOM",
+      "palabras": [
+        "arrendamiento",
+        "mediación",
+        "Morada Uno",
+        "Atemajac",
+        "local comercial"
+      ]
+    },
+    {
+      "cliente": "RSP · Tizapán",
+      "marca": "DOXUS",
+      "tema": "Fideicomiso",
+      "lugar": "Tizapán El Alto",
+      "titulo": "Tizapán A+B: comparativa de propuestas fiduciarias",
+      "descripcion": "Cuatro cotizaciones (BIM, Banregio, Actinver e Invex) para el fideicomiso del desarrollo A+B: 7 hectáreas y 78 unidades.",
+      "fecha": "2026-12-04",
+      "estatus": "En evaluación",
+      "url": "https://doxus-lab.github.io/RSP-Fid_Tizapan/",
+      "repo": "doxus-lab/RSP-Fid_Tizapan",
+      "palabras": [
+        "BIM",
+        "Banregio",
+        "Actinver",
+        "Invex",
+        "cotización",
+        "honorarios fiduciarios",
+        "radial"
+      ]
+    },
+    {
+      "cliente": "Condominio Shelmalta",
+      "marca": "DOXUS",
+      "tema": "Régimen de condominio",
+      "lugar": "Zapopan",
+      "titulo": "Régimen de condominio Torre Shelmalta: dictamen técnico legal",
+      "descripcion": "Estructura condominal compuesta y simple, atribuciones del desarrollador, órganos de representación y recomendaciones operativas.",
+      "fecha": "2026-09-22",
+      "estatus": "Dictamen emitido",
+      "url": "https://doxus-lab.github.io/SHELMALTA_dictamen/",
+      "repo": "doxus-lab/SHELMALTA_dictamen",
+      "palabras": [
+        "condominio",
+        "colonos",
+        "asamblea",
+        "El Colli",
+        "escritura 68,409",
+        "reglamento"
+      ]
+    },
+    {
+      "cliente": "BALI · Crowne Plaza Minerva",
+      "marca": "DOXUS",
+      "tema": "Contrato hotelero",
+      "lugar": "Guadalajara",
+      "titulo": "Contrato de administración y servicios técnicos Crowne Plaza Guadalajara Minerva",
+      "descripcion": "Estructura jurídica para el desarrollo y la operación del hotel, contraprestaciones y recomendación de firma.",
+      "fecha": "2026-06-30",
+      "estatus": "Recomendación emitida",
+      "url": "https://doxus-lab.github.io/Resumen_IHG_BALI/",
+      "repo": "doxus-lab/Resumen_IHG_BALI",
+      "palabras": [
+        "IHG",
+        "Crowne Plaza",
+        "hotel",
+        "administración hotelera",
+        "servicios técnicos",
+        "DocuSign"
+      ]
+    },
+    {
+      "cliente": "Zenda Sur · JGALLO_BALI",
+      "marca": "DOXUS",
+      "tema": "Promesa de aportación",
+      "lugar": "Jalisco",
+      "titulo": "Proyecto JGALLO_BALI: promesa de aportación a fideicomiso",
+      "descripcion": "Riesgos y conciliación de hitos financieros del contrato firmado el 4 de abril de 2025.",
+      "fecha": "2026-05-28",
+      "estatus": "Informe emitido",
+      "url": "https://doxus-lab.github.io/Jgallo_ZendaSur/",
+      "repo": "doxus-lab/Jgallo_ZendaSur",
+      "palabras": [
+        "promesa",
+        "aportación",
+        "fideicomiso",
+        "título de propiedad",
+        "incumplimiento",
+        "hitos"
+      ]
+    },
+    {
+      "cliente": "Borboleta · MPC&VHCR",
+      "marca": "DOXUS",
+      "tema": "Promesa de compraventa",
+      "lugar": "Jalisco",
+      "titulo": "Unidad 42 Borboleta: dictamen de la promesa de compraventa",
+      "descripcion": "Estatus operativo, financiero y de plazos de la unidad 42 frente a la desarrolladora El Capulín.",
+      "fecha": "2026-05-06",
+      "estatus": "Dictamen emitido",
+      "url": "https://doxus-lab.github.io/borboleta_mcp_vhcr/",
+      "repo": "doxus-lab/borboleta_mcp_vhcr",
+      "palabras": [
+        "El Capulín",
+        "Construvida",
+        "prórroga",
+        "compraventa",
+        "CPCV",
+        "unidad 42"
+      ]
+    },
+    {
+      "cliente": "4CGI · Zoho Zen",
+      "marca": "DOXUS",
+      "tema": "Tablero de ventas",
+      "lugar": "Jalisco",
+      "titulo": "Zoho Zen: tablero ejecutivo de unidades y cobranza",
+      "descripcion": "Tablero de unidades por torre, estatus de venta, pagos y saldos de la desarrolladora.",
+      "fecha": "2026-05-07",
+      "estatus": "Tablero activo",
+      "url": "https://doxus-lab.github.io/ZhZen_Gral/",
+      "repo": "doxus-lab/ZhZen_Gral",
+      "palabras": [
+        "4CGI",
+        "torres",
+        "ventas",
+        "cobranza",
+        "saldos",
+        "inventario"
+      ]
+    }
   ],
   "otros_sitios": [
-    { "nombre": "Sitio web DOXUS", "descripcion": "Página pública del despacho", "url": "https://doxus-lab.github.io/DOXUS-/", "repo": "doxus-lab/DOXUS-" },
-    { "nombre": "Presentación DOXUS", "descripcion": "Qué hacemos y cómo lo hacemos", "url": "https://doxus-lab.github.io/001-Presentacion/", "repo": "doxus-lab/001-Presentacion" },
-    { "nombre": "Marco jurídico OPEL", "descripcion": "Índice de fichas de investigación", "url": "https://doxus-lab.github.io/Fichas_OPEL_doxus/", "repo": "doxus-lab/Fichas_OPEL_doxus" },
-    { "nombre": "Control interno PLD", "descripcion": "Manual y capacitación 2026", "url": "https://doxus-lab.github.io/PLD-R2026/", "repo": "doxus-lab/PLD-R2026" },
-    { "nombre": "DOXUS Cloud", "descripcion": "Gestión de pendientes", "url": "https://doxus-lab.github.io/doxus-cloud/", "repo": "doxus-lab/doxus-cloud" }
-  ]
+    {
+      "nombre": "Sitio web DOXUS",
+      "descripcion": "Página pública del despacho",
+      "url": "https://doxus-lab.github.io/DOXUS-/",
+      "repo": "doxus-lab/DOXUS-"
+    },
+    {
+      "nombre": "Presentación DOXUS",
+      "descripcion": "Qué hacemos y cómo lo hacemos",
+      "url": "https://doxus-lab.github.io/001-Presentacion/",
+      "repo": "doxus-lab/001-Presentacion"
+    },
+    {
+      "nombre": "Marco jurídico OPEL",
+      "descripcion": "Índice de fichas de investigación",
+      "url": "https://doxus-lab.github.io/Fichas_OPEL_doxus/",
+      "repo": "doxus-lab/Fichas_OPEL_doxus"
+    },
+    {
+      "nombre": "Control interno PLD",
+      "descripcion": "Manual y capacitación 2026",
+      "url": "https://doxus-lab.github.io/PLD-R2026/",
+      "repo": "doxus-lab/PLD-R2026"
+    },
+    {
+      "nombre": "DOXUS Cloud",
+      "descripcion": "Gestión de pendientes",
+      "url": "https://doxus-lab.github.io/doxus-cloud/",
+      "repo": "doxus-lab/doxus-cloud"
+    }
+  ],
+  "agrupacion": {
+    "asignaciones": {},
+    "grupos": []
+  }
 }
