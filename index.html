@@ -181,10 +181,10 @@
             <div id="pub-llave" hidden>
                 <p>Solo la primera vez en esta computadora, el panel necesita una <b>llave de GitHub</b> (token) que le permita guardar únicamente en este panel.</p>
                 <ol class="pub-pasos">
-                    <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → crear token</a> (con su sesión iniciada).</li>
+                    <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → crear token</a> (con su sesión iniciada; GitHub puede pedirle confirmar con su celular).</li>
                     <li><b>Token name:</b> «Panel de fichas». <b>Expiration:</b> la que prefiera (por ejemplo 1 año).</li>
                     <li><b>Repository access:</b> «Only select repositories» y elija <b>doxus-lab/panel-fichas</b>.</li>
-                    <li><b>Permissions → Repository permissions → Contents:</b> «Read and write».</li>
+                    <li>En <b>Permissions</b>, agregue <b>Contents</b> y elija «Read and write» (no hace falta nada más).</li>
                     <li>Pulse <b>Generate token</b>, copie la llave (empieza con <code>github_pat_</code>) y péguela aquí:</li>
                 </ol>
                 <input type="password" id="pub-token" class="org-nombre" placeholder="github_pat_…" autocomplete="off" aria-label="Llave de GitHub">
