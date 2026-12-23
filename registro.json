@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-16",
+  "actualizado": "2026-12-23",
   "nota": "Fuente única del panel. Los portales y paneles se leen en vivo (fichas.json / clientes.json); las fichas sueltas se listan aquí.",
   "portales_doxus": [
     {
@@ -18,6 +18,27 @@
     }
   ],
   "fichas_sueltas": [
+    {
+      "cliente": "Condominio Mar Negro",
+      "marca": "DOXUS",
+      "tema": "Régimen de condominio",
+      "lugar": "Jalisco",
+      "titulo": "Guía para vecinos: ¿qué sí vale y qué no en nuestro reglamento?",
+      "descripcion": "Resumen en lenguaje sencillo del reglamento de 1988, los puntos que chocan con la ley actual y cómo funcionan las asambleas.",
+      "fecha": "2026-12-23",
+      "estatus": "Guía emitida",
+      "url": "https://doxus-lab.github.io/Mar-Negro/",
+      "repo": "doxus-lab/Mar-Negro",
+      "palabras": [
+        "condominio",
+        "reglamento",
+        "asamblea",
+        "vecinos",
+        "quórum",
+        "cuotas",
+        "escritura 54,669"
+      ]
+    },
     {
       "cliente": "Studio M",
       "marca": "DOXUS",
@@ -199,7 +220,8 @@
       "https://doxus-lab.github.io/Resumen_IHG_BALI/": "GRUPO BL - OCEANSIDE",
       "https://doxus-lab.github.io/SHELMALTA_dictamen/": "Fichas sueltas",
       "https://doxus-lab.github.io/ZhZen_Gral/": "Fichas sueltas",
-      "https://doxus-lab.github.io/borboleta_mcp_vhcr/": "Fichas sueltas"
+      "https://doxus-lab.github.io/borboleta_mcp_vhcr/": "Fichas sueltas",
+      "https://doxus-lab.github.io/Mar-Negro/": "Fichas sueltas"
     },
     "grupos": []
   }
